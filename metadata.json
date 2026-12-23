@@ -1,0 +1,6 @@
+{
+  "name": "Registo de Património — MSC",
+  "description": "Plataforma de registo e controlo de património da Igreja Adventista do Sétimo Dia — Missão Sul de Luanda e Cabinda, com acesso por utilizador e gestão de credenciais pelo departamento de T.I.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
