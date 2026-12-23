@@ -5,6 +5,7 @@ import { AssetRegistryView } from './components/AssetRegistryView';
 import { ItAdminView } from './components/ItAdminView';
 import { LabelsBatchView } from './components/LabelsBatchView';
 import { LoginView } from './components/LoginView';
+import { PublicSiteView } from './components/PublicSiteView';
 import { apiRequest, ApiError } from './lib/api';
 import { USER_ROLE_LABELS, type AssetRecord, type AuthStatusResponse, type PublicUser } from './types';
 
@@ -22,6 +23,14 @@ export default function App() {
   const [authStatus, setAuthStatus] = useState<AuthStatusResponse | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<PublicUser | null>(null);
+  const [authScreen, setAuthScreen] = useState<'site' | 'login'>(() => {
+    const hash = window.location.hash.replace('#', '').toLowerCase();
+    return hash === 'login' || hash === 'acessos' || hash === 'ti' ? 'login' : 'site';
+  });
+  const [loginScope, setLoginScope] = useState<'user' | 'ti'>(() => {
+    const hash = window.location.hash.replace('#', '').toLowerCase();
+    return hash === 'acessos' || hash === 'ti' ? 'ti' : 'user';
+  });
   const [activeTab, setActiveTabState] = useState<ActiveTab>(readTabFromHash);
 
   const setActiveTab = useCallback((tab: ActiveTab) => {
@@ -53,6 +62,8 @@ export default function App() {
     setUser(null);
     setAssets([]);
     setActiveTab('patrimonio');
+    setAuthScreen('site');
+    window.history.replaceState(null, '', window.location.pathname);
     if (activeToken) {
       try {
         await apiRequest('/api/auth/logout', { method: 'POST', token: activeToken });
@@ -119,15 +130,32 @@ export default function App() {
     );
   }
 
-  // Unauthenticated -> Glassmorphic login / first-run T.I. setup
+  // Unauthenticated -> Institutional website home or glassmorphic login / first-run T.I. setup
   if (!token || !user) {
+    if (authScreen === 'site') {
+      return (
+        <PublicSiteView
+          onOpenLogin={(scope) => {
+            setLoginScope(scope);
+            setAuthScreen('login');
+            window.scrollTo({ top: 0 });
+          }}
+        />
+      );
+    }
+
     return (
       <LoginView
         needsBootstrap={authStatus.needsBootstrap}
+        initialScope={loginScope}
         onAuthenticated={handleAuthenticated}
         onBootstrapCompleted={() =>
           setAuthStatus((prev) => (prev ? { ...prev, needsBootstrap: false } : prev))
         }
+        onBackToSite={() => {
+          setAuthScreen('site');
+          window.history.replaceState(null, '', window.location.pathname);
+        }}
       />
     );
   }

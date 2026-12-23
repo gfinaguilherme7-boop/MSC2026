@@ -5,8 +5,10 @@ import type { LoginResponse } from '../types';
 
 interface LoginViewProps {
   needsBootstrap: boolean;
+  initialScope?: 'user' | 'ti';
   onAuthenticated: (token: string, user: LoginResponse['user'], openAdminPanel?: boolean) => void;
   onBootstrapCompleted: () => void;
+  onBackToSite?: () => void;
 }
 
 const REMEMBERED_USER_KEY = 'msc_last_username';
@@ -21,14 +23,16 @@ function readRememberedUsername(): string {
 
 export function LoginView({
   needsBootstrap,
+  initialScope = 'user',
   onAuthenticated,
   onBootstrapCompleted,
+  onBackToSite,
 }: LoginViewProps) {
   const initialSaved = readRememberedUsername();
   const [mode, setMode] = useState<'login' | 'bootstrap' | 'forgot'>(
     needsBootstrap ? 'bootstrap' : 'login',
   );
-  const [loginScope, setLoginScope] = useState<'user' | 'ti'>('user');
+  const [loginScope, setLoginScope] = useState<'user' | 'ti'>(initialScope);
 
   // Login state
   const [username, setUsername] = useState(initialSaved);
@@ -150,6 +154,16 @@ export function LoginView({
 
   return (
     <main className="login-backdrop relative min-h-screen w-full flex flex-col items-center justify-center px-4 py-10 overflow-hidden">
+      {onBackToSite && (
+        <button
+          type="button"
+          onClick={onBackToSite}
+          className="absolute top-5 left-5 z-20 inline-flex items-center gap-1.5 text-xs font-medium text-white/85 hover:text-white transition-colors cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Voltar ao site</span>
+        </button>
+      )}
       <div className="relative z-10 mb-6 flex flex-col items-center text-center text-white/95">
         <img
           src="/assets/aistudio/logo-iasd-preto__2__afde1eee.webp"
